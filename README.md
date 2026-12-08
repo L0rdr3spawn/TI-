@@ -1,10 +1,10 @@
 # MR-1 Handheld Funk-Board
 
 Platine im Game-Boy-Format (96 × 148 mm): Raspberry Pi Compute Module 4 als Linux-Rechner, 3,7-Zoll-E-Paper,
-sechs Tasten (runder Tastenring mit OK links der Mitte, Zurück unter dem Bildschirm), zwei wechselbare 18650-Zellen, zwei USB-A-Buchsen, SD-Karte, Gigabit-LAN und mehrere Funkteile mit abschraubbaren
+sechs Tasten (runder Tastenring links, OK rechts daneben, Zurück rechts oben; OK + Zurück 15 s = Neustart über RP2040 an RUN_PG), flacher LiPo-Akku mit Stecker, zwei USB-A-Buchsen, SD-Karte, Gigabit-LAN und mehrere Funkteile mit abschraubbaren
 SMA-Antennen an der Oberkante. LAN sitzt links, USB-A rechts.
 
-**Stand: Entwurf 0.5.** Schaltplan fertig, Bauteile platziert, Leiterbahnen noch nicht verlegt. Nicht fertigungsreif.
+**Stand: Entwurf 0.7.** Schaltplan fertig, Bauteile platziert, Leiterbahnen noch nicht verlegt. Nicht fertigungsreif.
 
 ## Funktionen
 
@@ -21,7 +21,7 @@ SMA-Antennen an der Oberkante. LAN sitzt links, USB-A rechts.
 | SDR-Empfang | J19 (JST-PH 4-polig, Hub-Port 4) für einen RTL-SDR-Stick |
 | GNSS | u-blox MAX-M10S an I2C |
 | Infrarot senden/empfangen | IR-LED + AO3400A, TSOP38238 |
-| Akku (2 × 18650 parallel), Laden, 5 V Rechner, 5 V USB, 3,3 V | BQ24075, 2 × TPS61022, TLV62569 |
+| Akku (1 Zelle LiPo flach, JST-VH-Stecker BT1), Laden, 5 V Rechner, 5 V USB, 3,3 V | BQ24075, 2 × TPS61022, TLV62569 |
 | Werkzeug-Anschluss (8 I/O, je 100 Ω) | RP2040 GPIO2–9 an J14 |
 | Tasten | PCF8574 (I2C, Interrupt an GPIO27) |
 | Ein/Aus | Kippschalter SW9 (NKK GW12, rechter Rand oben) in Reihe zwischen Lade-IC-Ausgang und allen Verbrauchern; Strombelastbarkeit (bis ca. 4,5 A) gegen Datenblatt prüfen |
@@ -57,7 +57,7 @@ Dieser Schritt ist noch nicht gelaufen.
   (Feedback-Teiler), USB2514B (Strap-Pins), Mittelanzapfungen der LAN-Buchse, GNSS-Antennenspeisung.
 - E-Paper-Modell festlegen (Maße, Reihenfolge der 8 Leitungen).
 - Strombilanz prüfen: Spitze etwa 16 W bei allem gleichzeitig; der Entladestrom des BQ24075 (angenommen etwa 4,5 A) ist die Engstelle.
-- Nur geschützte 18650-Zellen mit gleichem Ladestand einsetzen (Parallelschaltung); Polung der Halter prüfen.
+- Nur einen LiPo-Akku mit Schutzschaltung verwenden; Polung am Stecker BT1 vor dem Anstecken prüfen.
 - Sendeleistung und Frequenzen nach den örtlichen Funkregeln einstellen.
 
 ## Lizenzhinweise

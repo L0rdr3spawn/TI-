@@ -14,7 +14,7 @@ def snap(v):
     return round(round(v / G) * G, 4)
 
 
-sch = Schematic("mr1", "MR-1 Handheld Multi-Radio", paper="A0", custom=design.CUSTOM, rev="0.5", date="2026-12-08")
+sch = Schematic("mr1", "MR-1 Handheld Multi-Radio", paper="A0", custom=design.CUSTOM, rev="0.6", date="2026-12-08")
 blocks = {}
 for p in design.PARTS:
     blocks.setdefault(p["block"], []).append(p)

@@ -34,7 +34,7 @@ CM4_SIGNALS = {
     "Ethernet_Pair0_P": "ETH0_P", "Ethernet_Pair0_N": "ETH0_N", "Ethernet_Pair1_P": "ETH1_P",
     "Ethernet_Pair1_N": "ETH1_N", "Ethernet_Pair2_P": "ETH2_P", "Ethernet_Pair2_N": "ETH2_N",
     "Ethernet_Pair3_P": "ETH3_P", "Ethernet_Pair3_N": "ETH3_N",
-    "Ethernet_nLED2": "ETH_LED2", "Ethernet_nLED3": "ETH_LED3", "Pi_nLED_Activity": "PI_ACT",
+    "Ethernet_nLED2": "ETH_LED2", "Ethernet_nLED3": "ETH_LED3", "Pi_nLED_Activity": "PI_ACT", "RUN_PG": "PI_RUN",
     "SD_CLK": "SD_CLK", "SD_CMD": "SD_CMD", "SD_DAT0": "SD_D0", "SD_DAT1": "SD_D1", "SD_DAT2": "SD_D2",
     "SD_DAT3": "SD_D3", "SD_PWR_ON": "SD_PWR_ON", "USB_N": "USB_N", "USB_P": "USB_P",
     "+5V": "+5V", "GND": "GND", "GPIO_VREF": "CM4_3V3", "CM4_3.3V_Out_1": "CM4_3V3",
@@ -146,10 +146,9 @@ P("D4", "Device:LED", "red CHG", "LED_SMD:LED_0603_1608Metric", {"1": "CHG_STAT"
 r("2k2", "VSYS", "LED_CHG", B, "D4")
 P("D5", "Device:LED", "green PWR", "LED_SMD:LED_0603_1608Metric", {"1": "CHG_PG", "2": "LED_PG"}, B, ("near", "U8"), None)
 r("2k2", "VSYS", "LED_PG", B, "D5")
-for _i, _y in enumerate((105.5, 127.5)):
-    # two swappable 18650 cells in parallel (insert only cells at the same charge level, protected type)
-    P("BT%d" % (_i + 1), "Device:Battery_Cell", "18650", "Battery:BatteryHolder_Keystone_1042_1x18650",
-      {"1": "VBAT", "2": "GND"}, B, (45.0, _y, 0), "B")
+# flat single-cell LiPo pack (with protection circuit) behind the lower half of the board, plugged in = swappable
+P("BT1", "Device:Battery_Cell", "LiPo 3.7V flat", "Connector_JST:JST_VH_S2P-VH_1x02_P3.96mm_Horizontal",
+  {"1": "VBAT", "2": "GND"}, B, (14.0, 88.0, 0), "B")
 # Hard power switch on the board (right edge, top): a real toggle in series with ALL loads.
 # Off = both 5 V converters and everything behind them are physically disconnected; charging still works.
 P("SW9", "Switch:SW_SPDT", "POWER NKK GW12", "Button_Switch_THT:SW_Lever_1P2T_NKK_GW12LxH",
@@ -175,7 +174,7 @@ c("22uF", "+5VU", "GND", B, "U17", CB)
 r("732k 1%", "+5VU", "BOOST2_FB", B, "U17")
 r("100k 1%", "BOOST2_FB", "GND", B, "U17")
 P("U2", "Regulator_Switching:TLV62569DBV", "TLV62569DBV", SOT5,
-  {"1": "+5V", "2": "GND", "3": "BUCK_SW", "4": "+5V", "5": "BUCK_FB"}, B, (24.0, 105.0, 0), "F")
+  {"1": "+5V", "2": "GND", "3": "BUCK_SW", "4": "+5V", "5": "BUCK_FB"}, B, (42.0, 130.0, 0), "F")
 P("L1", "Device:L", "2.2uH 3A", "Inductor_SMD:L_Sunlord_MWSA0402S", {"1": "BUCK_SW", "2": "+3V3"}, B, ("near", "U2"), None)
 c("10uF", "+5V", "GND", B, "U2", CB)
 c("22uF", "+3V3", "GND", B, "U2", CB)
@@ -204,7 +203,7 @@ r("1k", "+3V3", "LED_ACT", B, "D6")
 B = "3 SD card (full size, boot medium)"
 P("J7", "Connector:SD_Card", "SD", "Connector_Card:SD_TE_2041021",
   {"1": "SD_D3", "2": "SD_CMD", "3": "GND", "4": "SD_VDD", "5": "SD_CLK", "6": "GND", "7": "SD_D0", "8": "SD_D1",
-   "9": "SD_D2", "10": None, "11": None, "12": "GND", "13": None}, B, ("edge", "left", 62.0, 0.5), "F")
+   "9": "SD_D2", "10": None, "11": None, "12": "GND", "13": None}, B, ("edge", "right", 124.5, 0.5), "F")
 P("U11", "Power_Management:AP22804AW5", "AP22804AW5", SOT5,
   {"5": "+3V3", "4": "SD_PWR_ON", "1": "SD_VDD", "2": "GND", "3": None}, B, ("near", "J7"), None)
 c("10uF", "SD_VDD", "GND", B, "U11", CB)
@@ -264,7 +263,8 @@ P("U14", "MCU_RaspberryPi:RP2040", "RP2040", "Package_DFN_QFN:QFN-56-1EP_7x7mm_P
    "36": "HID_VSENSE", "37": "LED_RP", "38": "BAT_SENSE",
    **{str(k): "RP_IO%d" % i for i, k in enumerate([4, 5, 6, 7, 8, 9, 11, 12])},
    "13": "SG_SCK", "14": "SG_MOSI", "15": "SG_MISO", "16": "SG_CS", "17": "SG_DIO0", "18": "SG_DIO2",
-   "27": "SG_RST", **{str(k): None for k in list(range(28, 33)) + [34, 35, 39, 40, 41]}},
+   "27": "SG_RST", "28": "BTN_OK", "29": "BTN_BACK", "30": "RP_PIRST",
+   **{str(k): None for k in [31, 32] + [34, 35, 39, 40, 41]}},
   B, (51.0, 86.0, 0), "F")
 P("U15", "Memory_Flash:W25Q128JVS", "W25Q128JVS", "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm",
   {"1": "QSPI_CS", "2": "QSPI_D1", "3": "QSPI_D2", "4": "GND", "5": "QSPI_D0", "6": "QSPI_CLK", "7": "QSPI_D3",
@@ -282,6 +282,7 @@ for i in range(5):
 c("100nF", "+3V3", "GND", B, "U15")
 r("10k", "+3V3", "QSPI_CS", B, "U15")
 r("10k", "+3V3", "RP_RUN", B, "U14")
+r("470R", "RP_PIRST", "PI_RUN", B, "U14")
 P("SW10", "Switch:SW_Push", "RP BOOTSEL", "Button_Switch_SMD:SW_SPST_B3U-1000P", {"1": "RP_BOOT", "2": "GND"}, B,
   ("near", "U14"), None)
 r("1k", "QSPI_CS", "RP_BOOT", B, "SW10")
@@ -361,7 +362,7 @@ P("J18", "Connector_Generic:Conn_01x06", "NFC PN532", "Connector_JST:JST_SH_SM06
 # === 19 Internal USB port (hub port 4) for an SDR receiver stick ====================================
 B = "19 Internal USB for an SDR receiver stick (RTL-SDR, 24-1700 MHz receive)"
 P("J19", "Connector_Generic:Conn_01x04", "USB SDR", "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical",
-  {"1": "+5VU", "2": "USB4_DM", "3": "USB4_DP", "4": "GND"}, B, ("near", "U12"), "F")
+  {"1": "+5VU", "2": "USB4_DM", "3": "USB4_DP", "4": "GND"}, B, (14.0, 60.0, 0), "F")
 
 # === 10 GNSS =======================================================================================
 B = "10 GNSS (u-blox MAX-M10S on I2C)"
@@ -400,13 +401,13 @@ B = "13 Buttons (I2C expander, interrupt to the Pi)"
 P("U16", "Interface_Expansion:PCF8574", "PCF8574", "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
   {"1": "GND", "2": "GND", "3": "GND", "8": "GND", "16": "+3V3", "14": "SCL", "15": "SDA", "13": "BTN_INT",
    "4": "BTN_UP", "5": "BTN_DOWN", "6": "BTN_LEFT", "7": "BTN_RIGHT", "9": "BTN_OK", "10": "BTN_BACK",
-   "11": "NFC_IRQ", "12": "NFC_RST"}, B, (75.0, 123.5, 0), "F")
+   "11": "NFC_IRQ", "12": "NFC_RST"}, B, (10.0, 133.0, 0), "F")
 c("100nF", "+3V3", "GND", B, "U16")
 r("10k", "+3V3", "BTN_INT", B, "U16")
-# round d-pad (ring of four around OK) slightly left of centre, BACK directly below the screen
-for ref, name, net, xy in [("SW1", "UP", "BTN_UP", (38.0, 110.5)), ("SW2", "DOWN", "BTN_DOWN", (38.0, 131.5)),
-                           ("SW3", "LEFT", "BTN_LEFT", (27.5, 121.0)), ("SW4", "RIGHT", "BTN_RIGHT", (48.5, 121.0)),
-                           ("SW5", "OK", "BTN_OK", (38.0, 121.0)), ("SW6", "BACK", "BTN_BACK", (68.0, 97.0))]:
+# layout from the user's sketch: ring of four direction buttons on the left, OK right of it, BACK upper right
+for ref, name, net, xy in [("SW1", "UP", "BTN_UP", (27.0, 99.5)), ("SW2", "DOWN", "BTN_DOWN", (27.0, 120.5)),
+                           ("SW3", "LEFT", "BTN_LEFT", (17.0, 110.0)), ("SW4", "RIGHT", "BTN_RIGHT", (37.0, 110.0)),
+                           ("SW5", "OK", "BTN_OK", (58.0, 121.5)), ("SW6", "BACK", "BTN_BACK", (76.5, 102.0))]:
     P(ref, "Switch:SW_Push", name, BTN, {"1": net, "2": "GND"}, B, (xy[0], xy[1], 0), "F")
 
 # === 15 Tool port: 8 protected RP2040 I/Os for reading and writing other hardware ===================
