@@ -1,0 +1,20 @@
+{
+  "meta": { "filename": "mr1.kicad_pro", "version": 1 },
+  "net_settings": {
+    "classes": [
+      { "name": "Default", "clearance": 0.18, "track_width": 0.2, "via_diameter": 0.6, "via_drill": 0.3 },
+      { "name": "Power", "clearance": 0.2, "track_width": 0.5, "via_diameter": 0.8, "via_drill": 0.4 },
+      { "name": "RF", "clearance": 0.25, "track_width": 0.35, "via_diameter": 0.6, "via_drill": 0.3 }
+    ],
+    "meta": { "version": 3 },
+    "netclass_patterns": [
+      { "netclass": "Power", "pattern": "+5V" }, { "netclass": "Power", "pattern": "+3V3" },
+      { "netclass": "Power", "pattern": "VBUS" }, { "netclass": "Power", "pattern": "VIN_USB" },
+      { "netclass": "Power", "pattern": "VSYS" }, { "netclass": "Power", "pattern": "VBAT" },
+      { "netclass": "Power", "pattern": "BOOST_SW" }, { "netclass": "Power", "pattern": "BUCK_SW" },
+      { "netclass": "Power", "pattern": "USB_5V" }, { "netclass": "Power", "pattern": "SD_VDD" },
+      { "netclass": "Power", "pattern": "HID_VBUS" }, { "netclass": "Power", "pattern": "+1V1" },
+      { "netclass": "RF", "pattern": "*_ANT" }, { "netclass": "RF", "pattern": "GNSS_RF" }
+    ]
+  }
+}

@@ -1,0 +1,3 @@
+(fp_lib_table
+  (lib (name "multiradio")(type "KiCad")(uri "${KIPRJMOD}/lib/multiradio.pretty")(options "")(descr "MR-1 project footprints"))
+)
