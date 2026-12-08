@@ -2,7 +2,7 @@
 
 Platine im Game-Boy-Format (90 × 148 mm): Raspberry Pi Compute Module 4 als Linux-Rechner, 3,5-Zoll-Touchbildschirm,
 acht Tasten, LiPo-Akku, zwei USB-A-Buchsen, SD-Karte, Gigabit-LAN und mehrere Funkteile mit abschraubbaren
-SMA-Antennen links und rechts.
+SMA-Antennen an der Oberkante. LAN sitzt links, USB-A rechts.
 
 **Stand: Entwurf 0.2.** Schaltplan fertig, Bauteile platziert, Leiterbahnen noch nicht verlegt. Nicht fertigungsreif.
 

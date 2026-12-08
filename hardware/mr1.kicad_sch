@@ -31946,7 +31946,7 @@
     )
     (uuid "a5ef5ae9-867b-5b7d-af82-0fd4260eccb7")
   )
-  (text "8 Antenna connectors (SMA, screw-on, left and right edge)"
+  (text "8 Antenna connectors (SMA, screw-on, all on the top edge)"
     (at 22.86 529.59 0)
     (effects
       (font
@@ -31955,7 +31955,7 @@
       )
       (justify left bottom)
     )
-    (uuid "d7712a82-4f6d-5433-9e3f-bcb072ea0bc4")
+    (uuid "dee62d69-e6b4-529a-8fcf-ead020f3777d")
   )
   (label "PI_ANT"
     (at 41.91 548.64 180)

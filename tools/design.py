@@ -202,7 +202,7 @@ B = "4 LAN (gigabit PHY is on the Compute Module)"
 P("J2", "Connector:RJ45_JK0654219", "JK0654219NL", "Connector_RJ:RJ45_Pulse_JK0654219NL_Horizontal",
   {"11": "ETH0_P", "10": "ETH0_N", "4": "ETH1_P", "5": "ETH1_N", "3": "ETH2_P", "2": "ETH2_N",
    "8": "ETH3_P", "9": "ETH3_N", "12": "ETH_CT1", "6": "ETH_CT2", "1": "ETH_CT3", "7": "ETH_CT4",
-   "16": "ETH_LA1", "15": "ETH_LED2", "14": "ETH_LA2", "13": "ETH_LED3", "SH": "GND"}, B, ("edge", "top", 24.0, 2.5), "B")
+   "16": "ETH_LA1", "15": "ETH_LED2", "14": "ETH_LA2", "13": "ETH_LED3", "SH": "GND"}, B, ("edge", "left", 30.0, 2.5), "B")
 for i in range(1, 5):
     c("100nF", "ETH_CT%d" % i, "GND", B, "J2")
 r("330R", "+3V3", "ETH_LA1", B, "J2")
@@ -233,7 +233,7 @@ for i in range(4):
     c("100nF", "+3V3", "GND", B, "U12")
 P("J8", "Connector:USB_A_Stacked", "2x USB-A", "Connector_USB:USB_A_CUI_UJ2-ADH-TH_Horizontal_Stacked",
   {"1": "USB_5V", "2": "USBA1_DM", "3": "USBA1_DP", "4": "GND", "5": "USB_5V", "6": "USBA2_DM", "7": "USBA2_DP",
-   "8": "GND", "9": "GND"}, B, ("edge", "top", 52.0, 2.5), "B")
+   "8": "GND", "9": "GND"}, B, ("edge", "right", 30.0, 2.5), "B")
 P("U13", "Power_Management:AP22804AW5", "AP22804AW5", SOT5,
   {"5": "+5V", "4": "+5V", "1": "USB_5V", "2": "GND", "3": None}, B, ("near", "J8"), "F")
 c("22uF", "USB_5V", "GND", B, "U13", CB)
@@ -288,7 +288,7 @@ B = "7 ESP32-C5: WiFi 6 2.4+5 GHz / BLE / Zigbee / Thread (USB to hub)"
 P("U1", "multiradio:ESP32-C5-WROOM-1U", "ESP32-C5-WROOM-1U", "multiradio:ESP32-C5-WROOM-1U",
   {"1": "GND", "28": "GND", "29": "GND", "30": "GND", "32": "GND", "2": "+3V3", "3": "ESP_EN",
    "13": "ESP_DM", "14": "ESP_DP", "15": "ESP_BOOT",
-   **{k: None for k in "4 5 6 7 8 9 10 11 12 16 17 18 19 21 23 24 25 26 27".split()}}, B, (55.0, 34.0, 0), "F")
+   **{k: None for k in "4 5 6 7 8 9 10 11 12 16 17 18 19 21 23 24 25 26 27".split()}}, B, (58.0, 37.0, 0), "F")
 c("22uF", "+3V3", "GND", B, "U1", CB)
 c("100nF", "+3V3", "GND", B, "U1")
 r("10k", "+3V3", "ESP_EN", B, "U1")
@@ -296,20 +296,20 @@ c("1uF", "ESP_EN", "GND", B, "U1")
 r("10k", "+3V3", "ESP_BOOT", B, "U1")
 
 # === 8 Antennas: detachable SMA on both sides ======================================================
-B = "8 Antenna connectors (SMA, screw-on, left and right edge)"
-P("J10", "Connector:Conn_Coaxial", "SMA Pi WiFi/BT", SMA, {"1": "PI_ANT", "2": "GND"}, B, (2.1, 30.0, 270), "F")
-P("J11", "Connector:Conn_Coaxial", "U.FL to CM4", UFL, {"1": "PI_ANT", "2": "GND"}, B, (10.5, 30.0, 180), "F")
-P("J12", "Connector:Conn_Coaxial", "SMA ESP WiFi6", SMA, {"1": "ESP_ANT", "2": "GND"}, B, (87.9, 30.0, 90), "F")
-P("J13", "Connector:Conn_Coaxial", "U.FL to ESP32", UFL, {"1": "ESP_ANT", "2": "GND"}, B, (79.5, 30.0, 0), "F")
-P("J3", "Connector:Conn_Coaxial", "SMA LoRa 868", SMA, {"1": "LORA_ANT", "2": "GND"}, B, (87.9, 62.0, 90), "F")
-P("J4", "Connector:Conn_Coaxial", "SMA GNSS", SMA, {"1": "GNSS_RF", "2": "GND"}, B, (2.1, 62.0, 270), "F")
+B = "8 Antenna connectors (SMA, screw-on, all on the top edge)"
+P("J10", "Connector:Conn_Coaxial", "SMA Pi WiFi/BT", SMA, {"1": "PI_ANT", "2": "GND"}, B, (12.0, 2.1, 180), "F")
+P("J11", "Connector:Conn_Coaxial", "U.FL to CM4", UFL, {"1": "PI_ANT", "2": "GND"}, B, (12.0, 9.5, 270), "F")
+P("J12", "Connector:Conn_Coaxial", "SMA ESP WiFi6", SMA, {"1": "ESP_ANT", "2": "GND"}, B, (78.0, 2.1, 180), "F")
+P("J13", "Connector:Conn_Coaxial", "U.FL to ESP32", UFL, {"1": "ESP_ANT", "2": "GND"}, B, (78.0, 9.5, 270), "F")
+P("J3", "Connector:Conn_Coaxial", "SMA LoRa 868", SMA, {"1": "LORA_ANT", "2": "GND"}, B, (56.0, 2.1, 180), "F")
+P("J4", "Connector:Conn_Coaxial", "SMA GNSS", SMA, {"1": "GNSS_RF", "2": "GND"}, B, (34.0, 2.1, 180), "F")
 
 # === 9 LoRa ========================================================================================
 B = "9 LoRa 868 MHz (SX1262 module on SPI1)"
 P("U4", "multiradio:Ra-01SH", "Ra-01SH", "RF_Module:Ai-Thinker-Ra-01-LoRa",
   {"1": "LORA_ANT", "2": "GND", "9": "GND", "16": "GND", "3": "+3V3", "4": "LORA_RST",
    "10": "LORA_BUSY", "6": "LORA_DIO1", "5": None, "7": None, "8": None, "11": None,
-   "12": "L_SCK", "13": "L_MISO", "14": "L_MOSI", "15": "LORA_CS"}, B, (75.0, 55.0, 180), "F")
+   "12": "L_SCK", "13": "L_MISO", "14": "L_MOSI", "15": "LORA_CS"}, B, (49.0, 14.5, 270), "F")
 c("10uF", "+3V3", "GND", B, "U4", CB)
 c("100nF", "+3V3", "GND", B, "U4")
 r("10k", "+3V3", "LORA_CS", B, "U4")
@@ -319,7 +319,7 @@ B = "10 GNSS (u-blox MAX-M10S on I2C)"
 P("U6", "RF_GPS:MAX-M10S", "MAX-M10S", "RF_GPS:ublox_MAX",
   {"1": "GND", "10": "GND", "12": "GND", "2": None, "3": None, "4": "GNSS_PPS", "5": None,
    "6": None, "7": "+3V3", "8": "+3V3", "9": None, "11": "GNSS_RF", "13": None, "14": "VCC_RF",
-   "15": None, "16": "SDA", "17": "SCL", "18": None}, B, (11.5, 65.3, 180), "F")
+   "15": None, "16": "SDA", "17": "SCL", "18": None}, B, (30.7, 11.5, 90), "F")
 P("L2", "Device:L", "27nH", "Inductor_SMD:L_0402_1005Metric", {"1": "GNSS_BIAS", "2": "GNSS_RF"}, B, ("near", "U6"), None)
 r("10R", "VCC_RF", "GNSS_BIAS", B, "L2")
 c("10nF", "GNSS_BIAS", "GND", B, "L2")
@@ -329,13 +329,13 @@ c("10uF", "+3V3", "GND", B, "U6", CB)
 # === 11 Infrared ===================================================================================
 B = "11 Infrared TX / RX"
 P("D3", "Device:LED", "IR 940nm", "LED_THT:LED_D3.0mm_Horizontal_O1.27mm_Z2.0mm_IRGrey",
-  {"1": "IR_K", "2": "IR_A"}, B, ("edge", "top", 67.0, 3.0), "B")
+  {"1": "IR_K", "2": "IR_A"}, B, ("edge", "top", 23.0, 3.0), "B")
 r("33R", "+5V", "IR_A", B, "D3", side="F")
 P("Q1", "Transistor_FET:AO3400A", "AO3400A", SOT3, {"1": "IR_G", "2": "GND", "3": "IR_K"}, B, ("near", "D3"), "F")
 r("100R", "IR_TX", "IR_G", B, "Q1")
 r("100k", "IR_G", "GND", B, "Q1")
 P("U7", "Interface_Optical:TSOP382xx", "TSOP38238", "OptoDevice:Vishay_MINICAST-3Pin",
-  {"1": "IR_RX", "2": "GND", "3": "+3V3"}, B, ("edge", "top", 77.0, 1.0), "B")
+  {"1": "IR_RX", "2": "GND", "3": "+3V3"}, B, ("edge", "top", 67.0, 1.0), "B")
 c("100nF", "+3V3", "GND", B, "U7", side="F")
 
 # === 12 Display ====================================================================================

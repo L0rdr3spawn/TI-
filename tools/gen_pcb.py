@@ -188,7 +188,7 @@ def build():
     bd.zone("GND", pcbnew.F_Cu, full)
     bd.zone("GND", pcbnew.B_Cu, full)
     bd.text("MR-1 Handheld Multi-Radio  rev 0.2", 45, 146.3, 1.0, pcbnew.B_SilkS)
-    for label, x, y in [("WIFI/BT", 6.5, 24.5), ("GNSS", 5.5, 56.5), ("WIFI6", 84.5, 24.5), ("LORA", 85, 56.5)]:
+    for label, x, y in [("WIFI/BT", 12, 13.5), ("GNSS", 34, 19), ("LORA", 56, 25.5), ("WIFI6", 78, 13.5)]:
         bd.text(label, x, y, 0.9)
     return bd
 
