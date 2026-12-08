@@ -135,7 +135,7 @@ P("F1", "Device:Fuse", "PTC 2A", "Fuse:Fuse_1206_3216Metric", {"1": "VBUS", "2":
 P("U8", "Battery_Management:BQ24075RGT", "BQ24075RGT", "Package_DFN_QFN:VQFN-16-1EP_3x3mm_P0.5mm_EP1.68x1.68mm",
   {"13": "VIN_USB", "10": "VSYS", "11": "VSYS", "2": "VBAT", "3": "VBAT", "8": "GND", "17": "GND",
    "1": "CHG_TS", "4": "GND", "5": "VSYS", "6": "GND", "7": "CHG_PG", "9": "CHG_STAT",
-   "12": "CHG_ILIM", "14": None, "15": "SYSOFF", "16": "CHG_ISET"}, B, (42.0, 140.0, 0), "F")
+   "12": "CHG_ILIM", "14": None, "15": "GND", "16": "CHG_ISET"}, B, (42.0, 140.0, 0), "F")
 c("4.7uF", "VIN_USB", "GND", B, "U8", CB)
 c("10uF", "VSYS", "GND", B, "U8", CB)
 c("4.7uF", "VBAT", "GND", B, "U8", CB)
@@ -150,14 +150,15 @@ for _i, _y in enumerate((105.5, 127.5)):
     # two swappable 18650 cells in parallel (insert only cells at the same charge level, protected type)
     P("BT%d" % (_i + 1), "Device:Battery_Cell", "18650", "Battery:BatteryHolder_Keystone_1042_1x18650",
       {"1": "VBAT", "2": "GND"}, B, (45.0, _y, 0), "B")
-P("SW9", "Switch:SW_SPDT", "POWER", "Button_Switch_SMD:SW_SPDT_PCM12", {"1": "SYSOFF", "2": "GND", "3": "PWR_EN"},
-  B, ("edge", "right", 82.0, 1.5), "B")
-r("100k", "VSYS", "PWR_EN", B, "U9")
+# Hard power switch: a panel-mount toggle/rocker (rated >= 6 A) wired to J15 sits in series with ALL loads.
+# Off = both 5 V converters and everything behind them are physically disconnected; charging still works.
+P("J15", "Connector_Generic:Conn_01x02", "POWER SWITCH 6A", "Connector_JST:JST_VH_B2P-VH_1x02_P3.96mm_Vertical",
+  {"1": "VSYS", "2": "VSW"}, B, (76.0, 66.0, 90), "B")
 P("U9", "Converter_DCDC:TPS61022", "TPS61022", "Package_DFN_QFN:Texas_RWU0007A_VQFN-7_2x2mm_P0.5mm",
-  {"1": "GND", "2": "BOOST_SW", "3": "+5V", "4": "BOOST_FB", "5": "PWR_EN", "6": "GND", "7": "VSYS"},
-  B, (65.0, 134.0, 0), "F")
-P("L3", "Device:L", "1uH 8A", "Inductor_SMD:L_Sunlord_MWSA0503S", {"1": "VSYS", "2": "BOOST_SW"}, B, ("near", "U9"), None)
-c("22uF", "VSYS", "GND", B, "U9", CB)
+  {"1": "GND", "2": "BOOST_SW", "3": "+5V", "4": "BOOST_FB", "5": "VSW", "6": "GND", "7": "VSW"},
+  B, (68.0, 140.5, 0), "F")
+P("L3", "Device:L", "1uH 8A", "Inductor_SMD:L_Sunlord_MWSA0503S", {"1": "VSW", "2": "BOOST_SW"}, B, ("near", "U9"), None)
+c("22uF", "VSW", "GND", B, "U9", CB)
 c("22uF", "+5V", "GND", B, "U9", CB)
 c("22uF", "+5V", "GND", B, "U9", CB)
 c("22uF", "+5V", "GND", B, "U9", CB)
@@ -165,26 +166,26 @@ r("732k 1%", "+5V", "BOOST_FB", B, "U9")
 r("100k 1%", "BOOST_FB", "GND", B, "U9")
 # second, independent 5 V rail for the USB-A ports: a hungry USB device cannot brown out the Pi
 P("U17", "Converter_DCDC:TPS61022", "TPS61022", "Package_DFN_QFN:Texas_RWU0007A_VQFN-7_2x2mm_P0.5mm",
-  {"1": "GND", "2": "BOOST2_SW", "3": "+5VU", "4": "BOOST2_FB", "5": "PWR_EN", "6": "GND", "7": "VSYS"},
+  {"1": "GND", "2": "BOOST2_SW", "3": "+5VU", "4": "BOOST2_FB", "5": "VSW", "6": "GND", "7": "VSW"},
   B, (52.0, 104.0, 0), "F")
-P("L4", "Device:L", "1uH 8A", "Inductor_SMD:L_Sunlord_MWSA0503S", {"1": "VSYS", "2": "BOOST2_SW"}, B, ("near", "U17"), None)
-c("22uF", "VSYS", "GND", B, "U17", CB)
+P("L4", "Device:L", "1uH 8A", "Inductor_SMD:L_Sunlord_MWSA0503S", {"1": "VSW", "2": "BOOST2_SW"}, B, ("near", "U17"), None)
+c("22uF", "VSW", "GND", B, "U17", CB)
 c("22uF", "+5VU", "GND", B, "U17", CB)
 c("22uF", "+5VU", "GND", B, "U17", CB)
 r("732k 1%", "+5VU", "BOOST2_FB", B, "U17")
 r("100k 1%", "BOOST2_FB", "GND", B, "U17")
 P("U2", "Regulator_Switching:TLV62569DBV", "TLV62569DBV", SOT5,
-  {"1": "+5V", "2": "GND", "3": "BUCK_SW", "4": "+5V", "5": "BUCK_FB"}, B, (80.0, 124.0, 0), "F")
+  {"1": "+5V", "2": "GND", "3": "BUCK_SW", "4": "+5V", "5": "BUCK_FB"}, B, (24.0, 105.0, 0), "F")
 P("L1", "Device:L", "2.2uH 3A", "Inductor_SMD:L_Sunlord_MWSA0402S", {"1": "BUCK_SW", "2": "+3V3"}, B, ("near", "U2"), None)
 c("10uF", "+5V", "GND", B, "U2", CB)
 c("22uF", "+3V3", "GND", B, "U2", CB)
 c("22uF", "+3V3", "GND", B, "U2", CB)
 r("453k 1%", "+3V3", "BUCK_FB", B, "U2")
 r("100k 1%", "BUCK_FB", "GND", B, "U2")
-r("200k 1%", "VBAT", "BAT_SENSE", B, "U14")
+r("200k 1%", "VSW", "BAT_SENSE", B, "U14")
 r("100k 1%", "BAT_SENSE", "GND", B, "U14")
 c("100nF", "BAT_SENSE", "GND", B, "U14")
-for i, n in enumerate(["GND", "VBUS", "+3V3", "+5V", "VSYS", "VBAT", "VIN_USB"]):
+for i, n in enumerate(["GND", "VBUS", "+3V3", "+5V", "VSYS", "VBAT", "VIN_USB", "VSW"]):
     PARTS.append(dict(ref="#FLG%d" % (i + 1), sym="power:PWR_FLAG", value="PWR_FLAG", fp="", nets={"1": n},
                       block=B, pcb=None, side="F"))
 
@@ -364,14 +365,14 @@ c("100nF", "+3V3", "GND", B, "J6")
 B = "13 Buttons (I2C expander, interrupt to the Pi)"
 P("U16", "Interface_Expansion:PCF8574", "PCF8574", "Package_SO:SOIC-16W_7.5x10.3mm_P1.27mm",
   {"1": "GND", "2": "GND", "3": "GND", "8": "GND", "16": "+3V3", "14": "SCL", "15": "SDA", "13": "BTN_INT",
-   "4": "BTN_UP", "5": "BTN_DOWN", "6": "BTN_LEFT", "7": "BTN_RIGHT", "9": "BTN_A", "10": "BTN_B",
-   "11": "BTN_START", "12": "BTN_SEL"}, B, (46.0, 116.0, 0), "F")
+   "4": "BTN_UP", "5": "BTN_DOWN", "6": "BTN_LEFT", "7": "BTN_RIGHT", "9": "BTN_OK", "10": "BTN_BACK",
+   "11": None, "12": None}, B, (75.0, 123.5, 0), "F")
 c("100nF", "+3V3", "GND", B, "U16")
 r("10k", "+3V3", "BTN_INT", B, "U16")
-for ref, name, net, xy in [("SW1", "UP", "BTN_UP", (19.0, 112.0)), ("SW2", "DOWN", "BTN_DOWN", (19.0, 130.0)),
-                           ("SW3", "LEFT", "BTN_LEFT", (8.0, 121.0)), ("SW4", "RIGHT", "BTN_RIGHT", (30.0, 121.0)),
-                           ("SW5", "A", "BTN_A", (81.0, 110.0)), ("SW6", "B", "BTN_B", (64.0, 121.0)),
-                           ("SW7", "START", "BTN_START", (52.0, 130.0)), ("SW8", "SELECT", "BTN_SEL", (38.0, 130.0))]:
+# Flipper-Zero style: round d-pad with OK in the centre, BACK to the lower right, centred on the board
+for ref, name, net, xy in [("SW1", "UP", "BTN_UP", (45.0, 111.5)), ("SW2", "DOWN", "BTN_DOWN", (45.0, 130.5)),
+                           ("SW3", "LEFT", "BTN_LEFT", (33.5, 121.0)), ("SW4", "RIGHT", "BTN_RIGHT", (56.5, 121.0)),
+                           ("SW5", "OK", "BTN_OK", (45.0, 121.0)), ("SW6", "BACK", "BTN_BACK", (58.5, 131.5))]:
     P(ref, "Switch:SW_Push", name, BTN, {"1": net, "2": "GND"}, B, (xy[0], xy[1], 0), "F")
 
 # === 15 Tool port: 8 protected RP2040 I/Os for reading and writing other hardware ===================
@@ -390,5 +391,5 @@ for i, (x, y) in enumerate([(1, 4), (89, 4), (1, 144), (89, 144), (1, 89), (89, 
     P("H%d" % (i + 1), "Mechanical:MountingHole", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5", {}, B, (x, y, 0))
 
 POWER_NETS = ["+5V", "VBUS", "VIN_USB", "VSYS", "VBAT", "+3V3", "BOOST_SW", "BUCK_SW", "USB_5V", "SD_VDD",
-              "IR_A", "IR_K", "HID_VBUS", "CM4_3V3", "+1V1", "+5VU", "BOOST2_SW"]
+              "IR_A", "IR_K", "HID_VBUS", "CM4_3V3", "+1V1", "+5VU", "BOOST2_SW", "VSW"]
 RF_NETS = ["LORA_ANT", "GNSS_RF", "PI_ANT", "ESP_ANT"]

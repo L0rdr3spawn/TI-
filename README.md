@@ -1,10 +1,10 @@
 # MR-1 Handheld Funk-Board
 
 Platine im Game-Boy-Format (96 × 148 mm): Raspberry Pi Compute Module 4 als Linux-Rechner, 3,7-Zoll-E-Paper,
-acht Tasten, zwei wechselbare 18650-Zellen, zwei USB-A-Buchsen, SD-Karte, Gigabit-LAN und mehrere Funkteile mit abschraubbaren
+sechs Tasten (Steuerkreuz, OK, Zurück, Anordnung wie Flipper Zero), zwei wechselbare 18650-Zellen, zwei USB-A-Buchsen, SD-Karte, Gigabit-LAN und mehrere Funkteile mit abschraubbaren
 SMA-Antennen an der Oberkante. LAN sitzt links, USB-A rechts.
 
-**Stand: Entwurf 0.3.** Schaltplan fertig, Bauteile platziert, Leiterbahnen noch nicht verlegt. Nicht fertigungsreif.
+**Stand: Entwurf 0.4.** Schaltplan fertig, Bauteile platziert, Leiterbahnen noch nicht verlegt. Nicht fertigungsreif.
 
 ## Funktionen
 
@@ -20,6 +20,7 @@ SMA-Antennen an der Oberkante. LAN sitzt links, USB-A rechts.
 | Akku (2 × 18650 parallel), Laden, 5 V Rechner, 5 V USB, 3,3 V | BQ24075, 2 × TPS61022, TLV62569 |
 | Werkzeug-Anschluss (8 I/O, je 100 Ω) | RP2040 GPIO2–9 an J14 |
 | Tasten | PCF8574 (I2C, Interrupt an GPIO27) |
+| Ein/Aus | externer Kippschalter (mind. 6 A) an J15, in Reihe zwischen Lade-IC-Ausgang und allen Verbrauchern |
 | Bildschirm | 8-poliger JST-SH-Anschluss für ein 3,7" E-Paper mit Treiberplatine an SPI0 |
 
 Die Belegung der Pi-GPIOs steht in `tools/design.py` (`GPIO`).
