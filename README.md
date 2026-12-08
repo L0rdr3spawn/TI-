@@ -1,10 +1,10 @@
 # MR-1 Handheld Funk-Board
 
-Platine im Game-Boy-Format (90 × 148 mm): Raspberry Pi Compute Module 4 als Linux-Rechner, 3,5-Zoll-Touchbildschirm,
-acht Tasten, LiPo-Akku, zwei USB-A-Buchsen, SD-Karte, Gigabit-LAN und mehrere Funkteile mit abschraubbaren
+Platine im Game-Boy-Format (96 × 148 mm): Raspberry Pi Compute Module 4 als Linux-Rechner, 3,7-Zoll-E-Paper,
+acht Tasten, zwei wechselbare 18650-Zellen, zwei USB-A-Buchsen, SD-Karte, Gigabit-LAN und mehrere Funkteile mit abschraubbaren
 SMA-Antennen an der Oberkante. LAN sitzt links, USB-A rechts.
 
-**Stand: Entwurf 0.2.** Schaltplan fertig, Bauteile platziert, Leiterbahnen noch nicht verlegt. Nicht fertigungsreif.
+**Stand: Entwurf 0.3.** Schaltplan fertig, Bauteile platziert, Leiterbahnen noch nicht verlegt. Nicht fertigungsreif.
 
 ## Funktionen
 
@@ -17,9 +17,10 @@ SMA-Antennen an der Oberkante. LAN sitzt links, USB-A rechts.
 | LoRa 868 MHz | Ai-Thinker Ra-01SH (SX1262) an SPI1 |
 | GNSS | u-blox MAX-M10S an I2C |
 | Infrarot senden/empfangen | IR-LED + AO3400A, TSOP38238 |
-| Akku, Laden, 5 V, 3,3 V | BQ24075, TPS61022, TLV62569 |
+| Akku (2 × 18650 parallel), Laden, 5 V Rechner, 5 V USB, 3,3 V | BQ24075, 2 × TPS61022, TLV62569 |
+| Werkzeug-Anschluss (8 I/O, je 100 Ω) | RP2040 GPIO2–9 an J14 |
 | Tasten | PCF8574 (I2C, Interrupt an GPIO27) |
-| Bildschirm | 14-polige Buchse für 3,5" SPI-TFT (MSP3520-Typ) an SPI0 |
+| Bildschirm | 8-poliger JST-SH-Anschluss für ein 3,7" E-Paper mit Treiberplatine an SPI0 |
 
 Die Belegung der Pi-GPIOs steht in `tools/design.py` (`GPIO`).
 
@@ -49,8 +50,9 @@ Dieser Schritt ist noch nicht gelaufen.
   erreichbar; Quellen waren KiCad-Bibliotheken, die Espressif-KiCad-Bibliothek, `jkiv/cm4-carriers` (CM4) und
   Suchergebnisse. Besonders: CM4-Stecker, Ra-01SH, BQ24075 (ILIM/ISET-Widerstände, TMR), TPS61022
   (Feedback-Teiler), USB2514B (Strap-Pins), Mittelanzapfungen der LAN-Buchse, GNSS-Antennenspeisung.
-- Das Bildschirm-Modul festlegen und Befestigungslöcher ergänzen.
-- Akku nur mit Schutzschaltung verwenden; Polung des JST-Steckers prüfen.
+- E-Paper-Modell festlegen (Maße, Reihenfolge der 8 Leitungen).
+- Strombilanz prüfen: Spitze etwa 16 W bei allem gleichzeitig; der Entladestrom des BQ24075 (angenommen etwa 4,5 A) ist die Engstelle.
+- Nur geschützte 18650-Zellen mit gleichem Ladestand einsetzen (Parallelschaltung); Polung der Halter prüfen.
 - Sendeleistung und Frequenzen nach den örtlichen Funkregeln einstellen.
 
 ## Lizenzhinweise

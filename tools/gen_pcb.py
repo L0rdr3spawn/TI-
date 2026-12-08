@@ -50,7 +50,7 @@ def build():
     rf.SetViaDrill(mm(0.3))
     ns.m_NetClasses["RF"] = rf
 
-    occupied = {"F": [], "B": [(34.0, 109.0, 88.0, 146.0, "battery")]}   # x1, y1, x2, y2, ref
+    occupied = {"F": [], "B": []}   # x1, y1, x2, y2, ref
 
     def rect_of(fp):
         fp.BuildCourtyardCaches()
@@ -65,12 +65,13 @@ def build():
 
     def register(p, fp, side):
         x1, y1, x2, y2 = rect_of(fp)
-        tht = any(pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH for pad in fp.Pads())
-        both = tht or p["fp"] == design.SMA
+        holes = [pad for pad in fp.Pads() if pad.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)]
+        both = bool(holes) or p["fp"] == design.SMA
         if both and p["fp"] != design.SMA:
-            xs = [pad.GetPosition().x / 1e6 for pad in fp.Pads()]
-            ys = [pad.GetPosition().y / 1e6 for pad in fp.Pads()]
-            occupied["B" if side == "F" else "F"].append((min(xs) - 1.2, min(ys) - 1.2, max(xs) + 1.2, max(ys) + 1.2, p["ref"]))
+            for pad in holes:
+                px, py = pad.GetPosition().x / 1e6, pad.GetPosition().y / 1e6
+                rr = max(pad.GetSize().x, pad.GetDrillSize().x) / 2e6 + 0.5
+                occupied["B" if side == "F" else "F"].append((px - rr, py - rr, px + rr, py + rr, p["ref"]))
             occupied[side].append((x1, y1, x2, y2, p["ref"]))
         elif both:
             occupied["F"].append((x1, y1, x2, y2, p["ref"]))
@@ -122,9 +123,14 @@ def build():
             fp = edge_place(p, side)
         else:
             x, y, rot = p["pcb"]
+            x += design.XOFF
             fp = bd.add(p["ref"], p["fp"], p["value"], x, y, rot, p["nets"], side)
         style(p, fp)
         sides[p["ref"]] = side
+        r0 = rect_of(fp)
+        for o in occupied[side]:
+            if r0[0] < o[2] and r0[2] > o[0] and r0[1] < o[3] and r0[3] > o[1] and p["fp"] != design.SMA:
+                print("CLASH", p["ref"], "with", o[4], "on", side)
         register(p, fp, side)
 
     def free(side, r):
@@ -187,8 +193,8 @@ def build():
     bd.zone("+3V3", pcbnew.In2_Cu, full)
     bd.zone("GND", pcbnew.F_Cu, full)
     bd.zone("GND", pcbnew.B_Cu, full)
-    bd.text("MR-1 Handheld Multi-Radio  rev 0.2", 45, 146.3, 1.0, pcbnew.B_SilkS)
-    for label, x, y in [("WIFI/BT", 12, 13.5), ("GNSS", 34, 19), ("LORA", 56, 25.5), ("WIFI6", 78, 13.5)]:
+    bd.text("MR-1 Handheld Multi-Radio  rev 0.3", 48, 143.5, 1.0, pcbnew.B_SilkS)
+    for label, x, y in [("WIFI/BT", 15, 13.5), ("GNSS", 37, 19), ("LORA", 59, 25.5), ("WIFI6", 81, 13.5)]:
         bd.text(label, x, y, 0.9)
     return bd
 

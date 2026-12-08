@@ -9,7 +9,8 @@ PCB placement is either (x, y, rot) in mm (front view) or ("near", ref) for auto
 from cm4_pins import CM4_PINS
 from kisch import make_box_symbol
 
-BOARD_W, BOARD_H = 90.0, 148.0
+BOARD_W, BOARD_H = 96.0, 148.0
+XOFF = 3.0   # explicit x coordinates below were drawn for a 90 mm board; shifted to stay centred
 
 R = "Resistor_SMD:R_0603_1608Metric"
 C = "Capacitor_SMD:C_0603_1608Metric"
@@ -24,10 +25,10 @@ XTAL = "Crystal:Crystal_SMD_3225-4Pin_3.2x2.5mm"
 
 # --- Raspberry Pi GPIO map (BCM numbers) ------------------------------------------------------
 GPIO = {
-    2: "SDA", 3: "SCL", 4: "GNSS_PPS", 5: "RP_SWCLK", 6: "RP_SWDIO", 7: "T_CS", 8: "LCD_CS",
-    9: "MISO", 10: "MOSI", 11: "SCK", 12: "LORA_RST", 13: "IR_TX", 14: "UART_PI2RP", 15: "UART_RP2PI",
-    16: "LORA_CS", 17: "T_IRQ", 18: "LCD_BL", 19: "L_MISO", 20: "L_MOSI", 21: "L_SCK",
-    22: "LORA_DIO1", 23: "IR_RX", 24: "LCD_RST", 25: "LCD_DC", 26: "LORA_BUSY", 27: "BTN_INT",
+    2: "SDA", 3: "SCL", 4: "GNSS_PPS", 5: "RP_SWCLK", 6: "RP_SWDIO", 8: "EPD_CS",
+    10: "MOSI", 11: "SCK", 12: "LORA_RST", 13: "IR_TX", 14: "UART_PI2RP", 15: "UART_RP2PI",
+    16: "LORA_CS", 17: "EPD_BUSY", 19: "L_MISO", 20: "L_MOSI", 21: "L_SCK",
+    22: "LORA_DIO1", 23: "IR_RX", 24: "EPD_RST", 25: "EPD_DC", 26: "LORA_BUSY", 27: "BTN_INT",
 }
 CM4_SIGNALS = {
     "Ethernet_Pair0_P": "ETH0_P", "Ethernet_Pair0_N": "ETH0_N", "Ethernet_Pair1_P": "ETH1_P",
@@ -145,14 +146,16 @@ P("D4", "Device:LED", "red CHG", "LED_SMD:LED_0603_1608Metric", {"1": "CHG_STAT"
 r("2k2", "VSYS", "LED_CHG", B, "D4")
 P("D5", "Device:LED", "green PWR", "LED_SMD:LED_0603_1608Metric", {"1": "CHG_PG", "2": "LED_PG"}, B, ("near", "U8"), None)
 r("2k2", "VSYS", "LED_PG", B, "D5")
-P("BT1", "Connector_Generic:Conn_01x02", "LiPo 1S", "Connector_JST:JST_PH_S2B-PH-SM4-TB_1x02-1MP_P2.00mm_Horizontal",
-  {"1": "VBAT", "2": "GND"}, B, (45.0, 104.0, 180), "B")
+for _i, _y in enumerate((105.5, 127.5)):
+    # two swappable 18650 cells in parallel (insert only cells at the same charge level, protected type)
+    P("BT%d" % (_i + 1), "Device:Battery_Cell", "18650", "Battery:BatteryHolder_Keystone_1042_1x18650",
+      {"1": "VBAT", "2": "GND"}, B, (45.0, _y, 0), "B")
 P("SW9", "Switch:SW_SPDT", "POWER", "Button_Switch_SMD:SW_SPDT_PCM12", {"1": "SYSOFF", "2": "GND", "3": "PWR_EN"},
-  B, ("edge", "right", 100.0, 1.5), "B")
+  B, ("edge", "right", 82.0, 1.5), "B")
 r("100k", "VSYS", "PWR_EN", B, "U9")
 P("U9", "Converter_DCDC:TPS61022", "TPS61022", "Package_DFN_QFN:Texas_RWU0007A_VQFN-7_2x2mm_P0.5mm",
   {"1": "GND", "2": "BOOST_SW", "3": "+5V", "4": "BOOST_FB", "5": "PWR_EN", "6": "GND", "7": "VSYS"},
-  B, (72.0, 134.0, 0), "F")
+  B, (65.0, 134.0, 0), "F")
 P("L3", "Device:L", "1uH 8A", "Inductor_SMD:L_Sunlord_MWSA0503S", {"1": "VSYS", "2": "BOOST_SW"}, B, ("near", "U9"), None)
 c("22uF", "VSYS", "GND", B, "U9", CB)
 c("22uF", "+5V", "GND", B, "U9", CB)
@@ -160,6 +163,16 @@ c("22uF", "+5V", "GND", B, "U9", CB)
 c("22uF", "+5V", "GND", B, "U9", CB)
 r("732k 1%", "+5V", "BOOST_FB", B, "U9")
 r("100k 1%", "BOOST_FB", "GND", B, "U9")
+# second, independent 5 V rail for the USB-A ports: a hungry USB device cannot brown out the Pi
+P("U17", "Converter_DCDC:TPS61022", "TPS61022", "Package_DFN_QFN:Texas_RWU0007A_VQFN-7_2x2mm_P0.5mm",
+  {"1": "GND", "2": "BOOST2_SW", "3": "+5VU", "4": "BOOST2_FB", "5": "PWR_EN", "6": "GND", "7": "VSYS"},
+  B, (52.0, 104.0, 0), "F")
+P("L4", "Device:L", "1uH 8A", "Inductor_SMD:L_Sunlord_MWSA0503S", {"1": "VSYS", "2": "BOOST2_SW"}, B, ("near", "U17"), None)
+c("22uF", "VSYS", "GND", B, "U17", CB)
+c("22uF", "+5VU", "GND", B, "U17", CB)
+c("22uF", "+5VU", "GND", B, "U17", CB)
+r("732k 1%", "+5VU", "BOOST2_FB", B, "U17")
+r("100k 1%", "BOOST2_FB", "GND", B, "U17")
 P("U2", "Regulator_Switching:TLV62569DBV", "TLV62569DBV", SOT5,
   {"1": "+5V", "2": "GND", "3": "BUCK_SW", "4": "+5V", "5": "BUCK_FB"}, B, (80.0, 124.0, 0), "F")
 P("L1", "Device:L", "2.2uH 3A", "Inductor_SMD:L_Sunlord_MWSA0402S", {"1": "BUCK_SW", "2": "+3V3"}, B, ("near", "U2"), None)
@@ -183,14 +196,14 @@ c("22uF", "+5V", "GND", B, "U10", CB)
 c("22uF", "+5V", "GND", B, "U10", CB)
 c("100nF", "+5V", "GND", B, "U10")
 c("100nF", "CM4_3V3", "GND", B, "U10")
-P("D6", "Device:LED", "green ACT", "LED_SMD:LED_0603_1608Metric", {"1": "PI_ACT", "2": "LED_ACT"}, B, (84.0, 92.0, 0), "F")
+P("D6", "Device:LED", "green ACT", "LED_SMD:LED_0603_1608Metric", {"1": "PI_ACT", "2": "LED_ACT"}, B, (78.0, 88.0, 0), "F")
 r("1k", "+3V3", "LED_ACT", B, "D6")
 
 # === 3 SD card ====================================================================================
 B = "3 SD card (full size, boot medium)"
 P("J7", "Connector:SD_Card", "SD", "Connector_Card:SD_TE_2041021",
   {"1": "SD_D3", "2": "SD_CMD", "3": "GND", "4": "SD_VDD", "5": "SD_CLK", "6": "GND", "7": "SD_D0", "8": "SD_D1",
-   "9": "SD_D2", "10": None, "11": None, "12": "GND", "13": None}, B, ("edge", "left", 125.0, 0.5), "B")
+   "9": "SD_D2", "10": None, "11": None, "12": "GND", "13": None}, B, ("edge", "left", 62.0, 0.5), "F")
 P("U11", "Power_Management:AP22804AW5", "AP22804AW5", SOT5,
   {"5": "+3V3", "4": "SD_PWR_ON", "1": "SD_VDD", "2": "GND", "3": None}, B, ("near", "J7"), None)
 c("10uF", "SD_VDD", "GND", B, "U11", CB)
@@ -217,7 +230,7 @@ P("U12", "Interface_USB:USB2514B_Bi", "USB2514B", "Package_DFN_QFN:QFN-36-1EP_6x
    "11": "GND", "14": "HUB_CRFILT", "34": "HUB_PLLFILT", "35": "HUB_RBIAS", "33": "HUB_XI", "32": "HUB_XO",
    "26": "HUB_RST", "27": "+3V3", "12": None, "16": None, "18": None, "20": None,
    "13": "+3V3", "17": "+3V3", "19": "+3V3", "21": "+3V3",
-   "22": "HUB_NR1", "28": "HUB_NR0", "24": "HUB_CFG0", "25": "HUB_CFG1"}, B, (36.0, 41.0, 0), "F")
+   "22": "HUB_NR1", "28": "HUB_NR0", "24": "HUB_CFG0", "25": "HUB_CFG1"}, B, (33.5, 49.0, 0), "F")
 P("Y2", "Device:Crystal_GND24", "24MHz", XTAL, {"1": "HUB_XI", "3": "HUB_XO", "2": "GND", "4": "GND"}, B, ("near", "U12"), None)
 c("18pF", "HUB_XI", "GND", B, "Y2")
 c("18pF", "HUB_XO", "GND", B, "Y2")
@@ -235,7 +248,7 @@ P("J8", "Connector:USB_A_Stacked", "2x USB-A", "Connector_USB:USB_A_CUI_UJ2-ADH-
   {"1": "USB_5V", "2": "USBA1_DM", "3": "USBA1_DP", "4": "GND", "5": "USB_5V", "6": "USBA2_DM", "7": "USBA2_DP",
    "8": "GND", "9": "GND"}, B, ("edge", "right", 30.0, 2.5), "B")
 P("U13", "Power_Management:AP22804AW5", "AP22804AW5", SOT5,
-  {"5": "+5V", "4": "+5V", "1": "USB_5V", "2": "GND", "3": None}, B, ("near", "J8"), "F")
+  {"5": "+5VU", "4": "+5VU", "1": "USB_5V", "2": "GND", "3": None}, B, ("near", "J8"), "F")
 c("22uF", "USB_5V", "GND", B, "U13", CB)
 c("22uF", "USB_5V", "GND", B, "U13", CB)
 
@@ -248,8 +261,9 @@ P("U14", "MCU_RaspberryPi:RP2040", "RP2040", "Package_DFN_QFN:QFN-56-1EP_7x7mm_P
    "46": "RP_DM", "47": "RP_DP", "56": "QSPI_CS", "52": "QSPI_CLK", "53": "QSPI_D0", "55": "QSPI_D1",
    "54": "QSPI_D2", "51": "QSPI_D3", "2": "UART_RP2PI", "3": "UART_PI2RP",
    "36": "HID_VSENSE", "37": "LED_RP", "38": "BAT_SENSE",
-   **{str(k): None for k in list(range(4, 10)) + list(range(11, 19)) + list(range(27, 33)) + [34, 35, 39, 40, 41]}},
-  B, (56.0, 84.0, 0), "F")
+   **{str(k): "RP_IO%d" % i for i, k in enumerate([4, 5, 6, 7, 8, 9, 11, 12])},
+   **{str(k): None for k in list(range(13, 19)) + list(range(27, 33)) + [34, 35, 39, 40, 41]}},
+  B, (51.0, 86.0, 0), "F")
 P("U15", "Memory_Flash:W25Q128JVS", "W25Q128JVS", "Package_SO:SOIC-8_5.23x5.23mm_P1.27mm",
   {"1": "QSPI_CS", "2": "QSPI_D1", "3": "QSPI_D2", "4": "GND", "5": "QSPI_D0", "6": "QSPI_CLK", "7": "QSPI_D3",
    "8": "+3V3"}, B, ("near", "U14"), None)
@@ -288,7 +302,7 @@ B = "7 ESP32-C5: WiFi 6 2.4+5 GHz / BLE / Zigbee / Thread (USB to hub)"
 P("U1", "multiradio:ESP32-C5-WROOM-1U", "ESP32-C5-WROOM-1U", "multiradio:ESP32-C5-WROOM-1U",
   {"1": "GND", "28": "GND", "29": "GND", "30": "GND", "32": "GND", "2": "+3V3", "3": "ESP_EN",
    "13": "ESP_DM", "14": "ESP_DP", "15": "ESP_BOOT",
-   **{k: None for k in "4 5 6 7 8 9 10 11 12 16 17 18 19 21 23 24 25 26 27".split()}}, B, (58.0, 37.0, 0), "F")
+   **{k: None for k in "4 5 6 7 8 9 10 11 12 16 17 18 19 21 23 24 25 26 27".split()}}, B, (49.5, 37.0, 0), "F")
 c("22uF", "+3V3", "GND", B, "U1", CB)
 c("100nF", "+3V3", "GND", B, "U1")
 r("10k", "+3V3", "ESP_EN", B, "U1")
@@ -339,15 +353,12 @@ P("U7", "Interface_Optical:TSOP382xx", "TSOP38238", "OptoDevice:Vishay_MINICAST-
 c("100nF", "+3V3", "GND", B, "U7", side="F")
 
 # === 12 Display ====================================================================================
-B = "12 Display: 3.5in SPI TFT 480x320 with touch (14-pin module header)"
-P("J6", "Connector_Generic:Conn_01x14", "LCD MSP3520", "Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical",
-  {"1": "+3V3", "2": "GND", "3": "LCD_CS", "4": "LCD_RST", "5": "LCD_DC", "6": "MOSI", "7": "SCK", "8": "LCD_LED",
-   "9": "MISO", "10": "SCK", "11": "T_CS", "12": "MOSI", "13": "MISO", "14": "T_IRQ"}, B, (28.5, 98.5, 90), "F")
-P("Q2", "Transistor_FET:AO3401A", "AO3401A", SOT3, {"1": "BL_G", "2": "+3V3", "3": "LCD_LED"}, B, ("near", "J6"), "F")
-P("Q3", "Transistor_FET:AO3400A", "AO3400A", SOT3, {"1": "LCD_BL", "2": "GND", "3": "BL_G"}, B, ("near", "Q2"), None)
-r("10k", "+3V3", "BL_G", B, "Q2")
-r("100k", "LCD_BL", "GND", B, "Q3")
-c("10uF", "+3V3", "GND", B, "Q2", CB)
+B = "12 Display: 3.7in e-paper 480x280 (black/white), 8-pin SPI cable to the panel driver board"
+P("J6", "Connector_Generic:Conn_01x08", "E-PAPER SPI", "Connector_JST:JST_SH_SM08B-SRSS-TB_1x08-1MP_P1.00mm_Horizontal",
+  {"1": "+3V3", "2": "GND", "3": "MOSI", "4": "SCK", "5": "EPD_CS", "6": "EPD_DC", "7": "EPD_RST", "8": "EPD_BUSY"},
+  B, (45.0, 99.0, 0), "F")
+c("10uF", "+3V3", "GND", B, "J6", CB)
+c("100nF", "+3V3", "GND", B, "J6")
 
 # === 13 Buttons ====================================================================================
 B = "13 Buttons (I2C expander, interrupt to the Pi)"
@@ -357,19 +368,27 @@ P("U16", "Interface_Expansion:PCF8574", "PCF8574", "Package_SO:SOIC-16W_7.5x10.3
    "11": "BTN_START", "12": "BTN_SEL"}, B, (46.0, 116.0, 0), "F")
 c("100nF", "+3V3", "GND", B, "U16")
 r("10k", "+3V3", "BTN_INT", B, "U16")
-for ref, name, net, xy in [("SW1", "UP", "BTN_UP", (19.0, 109.0)), ("SW2", "DOWN", "BTN_DOWN", (19.0, 127.0)),
-                           ("SW3", "LEFT", "BTN_LEFT", (8.0, 118.0)), ("SW4", "RIGHT", "BTN_RIGHT", (30.0, 118.0)),
-                           ("SW5", "A", "BTN_A", (81.0, 110.0)), ("SW6", "B", "BTN_B", (66.0, 118.0)),
+for ref, name, net, xy in [("SW1", "UP", "BTN_UP", (19.0, 112.0)), ("SW2", "DOWN", "BTN_DOWN", (19.0, 130.0)),
+                           ("SW3", "LEFT", "BTN_LEFT", (8.0, 121.0)), ("SW4", "RIGHT", "BTN_RIGHT", (30.0, 121.0)),
+                           ("SW5", "A", "BTN_A", (81.0, 110.0)), ("SW6", "B", "BTN_B", (64.0, 121.0)),
                            ("SW7", "START", "BTN_START", (52.0, 130.0)), ("SW8", "SELECT", "BTN_SEL", (38.0, 130.0))]:
     P(ref, "Switch:SW_Push", name, BTN, {"1": net, "2": "GND"}, B, (xy[0], xy[1], 0), "F")
+
+# === 15 Tool port: 8 protected RP2040 I/Os for reading and writing other hardware ===================
+B = "15 Tool port (RP2040 GPIO2-9): UART / I2C / SPI / 1-Wire / SWD / JTAG, flash chips, logic analyzer"
+P("J14", "Connector_Generic:Conn_02x06_Odd_Even", "TOOL PORT", "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical",
+  {"1": "+3V3", "2": "+5V", "3": "GND", "4": "GND", **{str(5 + i): "TOOL_IO%d" % i for i in range(8)}},
+  B, (86.5, 46.0, 0), "F")
+for _i in range(8):
+    r("100R", "RP_IO%d" % _i, "TOOL_IO%d" % _i, B, "J14")
 
 # === 14 Expansion / mechanics ======================================================================
 B = "14 Expansion and mounting"
 P("J5", "Connector_Generic:Conn_01x04", "Qwiic I2C", "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal",
-  {"1": "GND", "2": "+3V3", "3": "SDA", "4": "SCL"}, B, (84.5, 84.0, 90), "F")
-for i, (x, y) in enumerate([(4, 4), (86, 4), (4, 144), (86, 144)]):
+  {"1": "GND", "2": "+3V3", "3": "SDA", "4": "SCL"}, B, (84.0, 74.0, 90), "F")
+for i, (x, y) in enumerate([(1, 4), (89, 4), (1, 144), (89, 144), (1, 89), (89, 89)]):
     P("H%d" % (i + 1), "Mechanical:MountingHole", "M2.5", "MountingHole:MountingHole_2.7mm_M2.5", {}, B, (x, y, 0))
 
 POWER_NETS = ["+5V", "VBUS", "VIN_USB", "VSYS", "VBAT", "+3V3", "BOOST_SW", "BUCK_SW", "USB_5V", "SD_VDD",
-              "IR_A", "IR_K", "HID_VBUS", "CM4_3V3", "+1V1"]
+              "IR_A", "IR_K", "HID_VBUS", "CM4_3V3", "+1V1", "+5VU", "BOOST2_SW"]
 RF_NETS = ["LORA_ANT", "GNSS_RF", "PI_ANT", "ESP_ANT"]
