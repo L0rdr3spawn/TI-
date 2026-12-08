@@ -210,7 +210,7 @@ def courtyard_check(bd):
     bad = []
     for i, (r1, l1, b1) in enumerate(boxes):
         if b1.GetLeft() < 0 or b1.GetTop() < 0 or b1.GetRight() > mm(W) or b1.GetBottom() > mm(H):
-            if r1 not in ("J1", "J2", "J9", "J8", "J7", "D3", "U7", "J3", "J4", "J10", "J12", "SW9"):
+            if r1 not in ("J1", "J2", "J9", "J8", "J7", "D3", "U7", "J3", "J4", "J10", "J12", "SW9", "J16", "J17"):
                 bad.append((r1, "outside board"))
         for r2, l2, b2 in boxes[i + 1:]:
             if l1 == l2 and b1.Intersects(b2):

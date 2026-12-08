@@ -1,10 +1,10 @@
 # MR-1 Handheld Funk-Board
 
 Platine im Game-Boy-Format (96 × 148 mm): Raspberry Pi Compute Module 4 als Linux-Rechner, 3,7-Zoll-E-Paper,
-sechs Tasten (Steuerkreuz, OK, Zurück, Anordnung wie Flipper Zero), zwei wechselbare 18650-Zellen, zwei USB-A-Buchsen, SD-Karte, Gigabit-LAN und mehrere Funkteile mit abschraubbaren
+sechs Tasten (runder Tastenring mit OK links der Mitte, Zurück unter dem Bildschirm), zwei wechselbare 18650-Zellen, zwei USB-A-Buchsen, SD-Karte, Gigabit-LAN und mehrere Funkteile mit abschraubbaren
 SMA-Antennen an der Oberkante. LAN sitzt links, USB-A rechts.
 
-**Stand: Entwurf 0.4.** Schaltplan fertig, Bauteile platziert, Leiterbahnen noch nicht verlegt. Nicht fertigungsreif.
+**Stand: Entwurf 0.5.** Schaltplan fertig, Bauteile platziert, Leiterbahnen noch nicht verlegt. Nicht fertigungsreif.
 
 ## Funktionen
 
@@ -15,12 +15,16 @@ SMA-Antennen an der Oberkante. LAN sitzt links, USB-A rechts.
 | Maus/Tastatur simulieren (USB-C DEVICE), Akkuspannung messen | RP2040 + W25Q128 |
 | 2 × USB-A Host | USB2514B Hub + AP22804 |
 | LoRa 868 MHz | Ai-Thinker Ra-01SH (SX1262) an SPI1 |
+| LoRa 433 MHz | Ai-Thinker Ra-01 (SX1278) an SPI1 (CS GPIO7, DIO0 GPIO18, Reset gemeinsam) |
+| Sub-GHz 433 MHz FSK/OOK | HopeRF RFM69HCW am RP2040 (SPI1, GPIO10–16) |
+| NFC/RFID 13,56 MHz | J18 (JST-SH 6-polig, I2C + IRQ/Reset über PCF8574) für ein PN532-Modul |
+| SDR-Empfang | J19 (JST-PH 4-polig, Hub-Port 4) für einen RTL-SDR-Stick |
 | GNSS | u-blox MAX-M10S an I2C |
 | Infrarot senden/empfangen | IR-LED + AO3400A, TSOP38238 |
 | Akku (2 × 18650 parallel), Laden, 5 V Rechner, 5 V USB, 3,3 V | BQ24075, 2 × TPS61022, TLV62569 |
 | Werkzeug-Anschluss (8 I/O, je 100 Ω) | RP2040 GPIO2–9 an J14 |
 | Tasten | PCF8574 (I2C, Interrupt an GPIO27) |
-| Ein/Aus | externer Kippschalter (mind. 6 A) an J15, in Reihe zwischen Lade-IC-Ausgang und allen Verbrauchern |
+| Ein/Aus | Kippschalter SW9 (NKK GW12, rechter Rand oben) in Reihe zwischen Lade-IC-Ausgang und allen Verbrauchern; Strombelastbarkeit (bis ca. 4,5 A) gegen Datenblatt prüfen |
 | Bildschirm | 8-poliger JST-SH-Anschluss für ein 3,7" E-Paper mit Treiberplatine an SPI0 |
 
 Die Belegung der Pi-GPIOs steht in `tools/design.py` (`GPIO`).
