@@ -4,7 +4,7 @@ Platine im Game-Boy-Format (96 × 148 mm): Raspberry Pi Compute Module 4 als Lin
 sechs Tasten (runder Tastenring links, OK rechts daneben, Zurück rechts oben; OK + Zurück 15 s = Neustart über RP2040 an RUN_PG), flacher LiPo-Akku mit Stecker, zwei USB-A-Buchsen, SD-Karte, Gigabit-LAN und mehrere Funkteile mit abschraubbaren
 SMA-Antennen an der Oberkante. LAN sitzt links, USB-A rechts.
 
-**Stand: Entwurf 0.7.** Schaltplan fertig, Bauteile platziert, Leiterbahnen noch nicht verlegt. Nicht fertigungsreif.
+**Stand: Entwurf 0.8.** Schaltplan fertig, Bauteile platziert, Leiterbahnen noch nicht verlegt. Nicht fertigungsreif.
 
 ## Funktionen
 
@@ -24,7 +24,8 @@ SMA-Antennen an der Oberkante. LAN sitzt links, USB-A rechts.
 | Akku (1 Zelle LiPo flach, JST-VH-Stecker BT1), Laden, 5 V Rechner, 5 V USB, 3,3 V | BQ24075, 2 × TPS61022, TLV62569 |
 | Werkzeug-Anschluss (8 I/O, je 100 Ω) | RP2040 GPIO2–9 an J14 |
 | Tasten | PCF8574 (I2C, Interrupt an GPIO27) |
-| Ein/Aus | Kippschalter SW9 (NKK GW12, rechter Rand oben) in Reihe zwischen Lade-IC-Ausgang und allen Verbrauchern; Strombelastbarkeit (bis ca. 4,5 A) gegen Datenblatt prüfen |
+| Ein/Aus | Kippschalter SW9 (NKK GW12, rechter Rand oben) steuert fest verdrahtet den P-MOSFET Q2 (CSD25402Q3A) zwischen VSYS und VSW; Pinbelegung gegen Datenblatt prüfen |
+| ESD-Schutz | USBLC6-2 an USB-A, SDR-Anschluss und HID-Port; 2 × SRV05-4 am Werkzeug-Anschluss |
 | Bildschirm | 8-poliger JST-SH-Anschluss für ein 3,7" E-Paper mit Treiberplatine an SPI0 |
 
 Die Belegung der Pi-GPIOs steht in `tools/design.py` (`GPIO`).

@@ -151,8 +151,13 @@ P("BT1", "Device:Battery_Cell", "LiPo 3.7V flat", "Connector_JST:JST_VH_S2P-VH_1
   {"1": "VBAT", "2": "GND"}, B, (14.0, 88.0, 0), "B")
 # Hard power switch on the board (right edge, top): a real toggle in series with ALL loads.
 # Off = both 5 V converters and everything behind them are physically disconnected; charging still works.
+# The toggle only moves the gate of a P-MOSFET (hard-wired, no software): ON = gate to GND, OFF = gate to source.
+# The load current (up to ~4.5 A) flows through Q2, not through the switch contacts.
 P("SW9", "Switch:SW_SPDT", "POWER NKK GW12", "Button_Switch_THT:SW_Lever_1P2T_NKK_GW12LxH",
-  {"2": "VSYS", "1": "VSW", "3": None}, B, ("edge", "right", 16.0, 3.8), "F")
+  {"2": "PWR_G", "1": "GND", "3": "VSYS"}, B, ("edge", "right", 16.0, 3.8), "F")
+P("Q2", "Transistor_FET:CSD25402Q3A", "CSD25402Q3A", "Package_SON:VSON-8_3.3x3.3mm_P0.65mm_NexFET",
+  {"1": "VSW", "2": "VSW", "3": "VSW", "4": "PWR_G", "5": "VSYS"}, B, ("near", "U9"), None)
+r("100k", "VSYS", "PWR_G", B, "Q2")
 P("U9", "Converter_DCDC:TPS61022", "TPS61022", "Package_DFN_QFN:Texas_RWU0007A_VQFN-7_2x2mm_P0.5mm",
   {"1": "GND", "2": "BOOST_SW", "3": "+5V", "4": "BOOST_FB", "5": "VSW", "6": "GND", "7": "VSW"},
   B, (68.0, 140.5, 0), "F")
@@ -293,6 +298,10 @@ r("1k", "LED_RP", "LED_RPA", B, "D7")
 usbc("J9", "USB-C DEVICE (HID)", {"A4": "HID_VBUS", "A9": "HID_VBUS", "B4": "HID_VBUS", "B9": "HID_VBUS",
                                   "A5": "HID_CC1", "B5": "HID_CC2", "A6": "HID_DP", "B6": "HID_DP",
                                   "A7": "HID_DM", "B7": "HID_DM"}, B, (60.0, 143.7, 0), "F")
+for _r, _n in (("U20", "USBA1"), ("U21", "USBA2")):
+    P(_r, "Power_Protection:USBLC6-2SC6", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6",
+      {"1": _n + "_DM", "6": _n + "_DM", "3": _n + "_DP", "4": _n + "_DP", "2": "GND", "5": "USB_5V"}, "5 USB hub + 2x USB-A host",
+      ("near", "J8"), "F")
 r("5k1", "HID_CC1", "GND", B, "J9")
 r("5k1", "HID_CC2", "GND", B, "J9")
 P("U5", "Power_Protection:USBLC6-2SC6", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6",
@@ -314,12 +323,12 @@ r("10k", "+3V3", "ESP_BOOT", B, "U1")
 
 # === 8 Antennas: detachable SMA on both sides ======================================================
 B = "8 Antenna connectors (SMA, screw-on, all on the top edge)"
-P("J10", "Connector:Conn_Coaxial", "SMA Pi WiFi/BT", SMA, {"1": "PI_ANT", "2": "GND"}, B, (8.5, 2.1, 180), "F")
-P("J11", "Connector:Conn_Coaxial", "U.FL to CM4", UFL, {"1": "PI_ANT", "2": "GND"}, B, (4.3, 9.5, 270), "F")
+P("J10", "Connector:Conn_Coaxial", "SMA Pi WiFi/BT", SMA, {"1": "PI_ANT", "2": "GND"}, B, (17.3, 2.1, 180), "F")
+P("J11", "Connector:Conn_Coaxial", "U.FL to CM4", UFL, {"1": "PI_ANT", "2": "GND"}, B, (15.0, 9.5, 270), "F")
 P("J12", "Connector:Conn_Coaxial", "SMA ESP WiFi6", SMA, {"1": "ESP_ANT", "2": "GND"}, B, (82.0, 2.1, 180), "F")
 P("J13", "Connector:Conn_Coaxial", "U.FL to ESP32", UFL, {"1": "ESP_ANT", "2": "GND"}, B, (82.0, 9.5, 270), "F")
 P("J3", "Connector:Conn_Coaxial", "SMA LoRa 868", SMA, {"1": "LORA_ANT", "2": "GND"}, B, (54.0, 2.1, 180), "F")
-P("J4", "Connector:Conn_Coaxial", "SMA GNSS", SMA, {"1": "GNSS_RF", "2": "GND"}, B, (17.3, 2.1, 180), "F")
+P("J4", "Connector:Conn_Coaxial", "SMA GNSS", SMA, {"1": "GNSS_RF", "2": "GND"}, B, (8.5, 2.1, 180), "F")
 P("J16", "Connector:Conn_Coaxial", "SMA Sub-GHz 433", SMA, {"1": "SG_ANT", "2": "GND"}, B, (35.3, 2.1, 180), "F")
 P("J17", "Connector:Conn_Coaxial", "SMA LoRa 433", SMA, {"1": "LORA2_ANT", "2": "GND"}, B, (73.0, 2.1, 180), "F")
 
@@ -363,13 +372,15 @@ P("J18", "Connector_Generic:Conn_01x06", "NFC PN532", "Connector_JST:JST_SH_SM06
 B = "19 Internal USB for an SDR receiver stick (RTL-SDR, 24-1700 MHz receive)"
 P("J19", "Connector_Generic:Conn_01x04", "USB SDR", "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical",
   {"1": "+5VU", "2": "USB4_DM", "3": "USB4_DP", "4": "GND"}, B, (14.0, 60.0, 0), "F")
+P("U22", "Power_Protection:USBLC6-2SC6", "USBLC6-2SC6", "Package_TO_SOT_SMD:SOT-23-6",
+  {"1": "USB4_DM", "6": "USB4_DM", "3": "USB4_DP", "4": "USB4_DP", "2": "GND", "5": "+5VU"}, B, ("near", "J19"), "F")
 
 # === 10 GNSS =======================================================================================
 B = "10 GNSS (u-blox MAX-M10S on I2C)"
 P("U6", "RF_GPS:MAX-M10S", "MAX-M10S", "RF_GPS:ublox_MAX",
   {"1": "GND", "10": "GND", "12": "GND", "2": None, "3": None, "4": "GNSS_PPS", "5": None,
    "6": None, "7": "+3V3", "8": "+3V3", "9": None, "11": "GNSS_RF", "13": None, "14": "VCC_RF",
-   "15": None, "16": "SDA", "17": "SCL", "18": None}, B, (14.0, 11.5, 90), "F")
+   "15": None, "16": "SDA", "17": "SCL", "18": None}, B, (5.2, 13.5, 90), "F")
 P("L2", "Device:L", "27nH", "Inductor_SMD:L_0402_1005Metric", {"1": "GNSS_BIAS", "2": "GNSS_RF"}, B, ("near", "U6"), None)
 r("10R", "VCC_RF", "GNSS_BIAS", B, "L2")
 c("10nF", "GNSS_BIAS", "GND", B, "L2")
@@ -417,6 +428,9 @@ P("J14", "Connector_Generic:Conn_02x06_Odd_Even", "TOOL PORT", "Connector_PinHea
   B, (86.5, 46.0, 0), "F")
 for _i in range(8):
     r("100R", "RP_IO%d" % _i, "TOOL_IO%d" % _i, B, "J14")
+for _k, _r in enumerate(("U23", "U24")):
+    P(_r, "Power_Protection:SRV05-4", "SRV05-4", "Package_TO_SOT_SMD:SOT-23-6",
+      {"2": "GND", "5": "+3V3", **{pin: "TOOL_IO%d" % (4 * _k + j) for j, pin in enumerate("1346")}}, B, ("near", "J14"), "F")
 
 # === 14 Expansion / mechanics ======================================================================
 B = "14 Expansion and mounting"
@@ -427,4 +441,5 @@ for i, (x, y) in enumerate([(1, 4), (89, 4), (1, 144), (89, 144), (1, 89), (89, 
 
 POWER_NETS = ["+5V", "VBUS", "VIN_USB", "VSYS", "VBAT", "+3V3", "BOOST_SW", "BUCK_SW", "USB_5V", "SD_VDD",
               "IR_A", "IR_K", "HID_VBUS", "CM4_3V3", "+1V1", "+5VU", "BOOST2_SW", "VSW"]
+
 RF_NETS = ["LORA_ANT", "GNSS_RF", "PI_ANT", "ESP_ANT", "LORA2_ANT", "SG_ANT"]
